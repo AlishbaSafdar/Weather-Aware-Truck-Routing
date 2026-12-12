@@ -32,6 +32,7 @@ def get_routes(origin: dict, destination: dict, max_routes: int = 3) -> list[dic
         ann = r["legs"][0]["annotation"]
         routes.append({
             "id": i,
+            "polyline": r["geometry"],
             "distance_mi": r["distance"] / METERS_PER_MILE,
             "duration_min": r["duration"] / 60,
             "points": points,

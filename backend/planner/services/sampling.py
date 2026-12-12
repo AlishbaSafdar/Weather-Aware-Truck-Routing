@@ -60,6 +60,7 @@ def build_checkpoints(route, departure, interval_miles):
         lat2, lng2 = points[seg + 1]
         checkpoints.append({
             "index": len(checkpoints),
+            "point_index": seg,
             "mile": t,
             "lat": lat1 + (lat2 - lat1) * frac,
             "lng": lng1 + (lng2 - lng1) * frac,
