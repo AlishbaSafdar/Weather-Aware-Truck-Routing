@@ -1,19 +1,12 @@
-import math
 from datetime import timedelta
+from .geo import haversine_miles
 
-
-def _haversine_miles(a, b):
-    """Straight-line distance between two (lat, lng) points, in miles."""
-    r = 3958.8
-    lat1, lng1, lat2, lng2 = map(math.radians, (a[0], a[1], b[0], b[1]))
-    h = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((lng2 - lng1) / 2) ** 2
-    return 2 * r * math.asin(math.sqrt(h))
 
 
 def _fallback_segments(route):
     """If Mapbox's per-piece data doesn't line up with the points, estimate it."""
     pts = route["points"]
-    raw = [_haversine_miles(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    raw = [haversine_miles(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
     raw_total = sum(raw) or 1.0
     miles = [m * route["distance_mi"] / raw_total for m in raw]
     secs = [m / route["distance_mi"] * route["duration_min"] * 60 for m in miles]
