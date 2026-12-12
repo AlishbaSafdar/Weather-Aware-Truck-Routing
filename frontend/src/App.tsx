@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
 import { ApiError, planTrip } from "./api";
 import type { PlanRequest, PlanResponse } from "./types";
+import { routeLabel } from "./utils/format";
 import PlanForm from "./components/PlanForm";
 import RouteCard from "./components/RouteCard";
 import CheckpointTable from "./components/CheckpointTable";
+import MapView from "./components/MapView";
 
 export default function App() {
   const [result, setResult] = useState<PlanResponse | null>(null);
@@ -49,7 +51,7 @@ export default function App() {
         {result && (
           <>
             <div className="banner">
-              <strong>Recommended: Route {String.fromCharCode(65 + result.recommended_route_id)}</strong>
+              <strong>Recommended: {routeLabel(result.recommended_route_id)}</strong>
               <div>{result.explanation}</div>
             </div>
             {result.warnings.map((w) => (
@@ -70,7 +72,7 @@ export default function App() {
 
             {selected && (
               <section>
-                <h2>Checkpoints: Route {String.fromCharCode(65 + selected.id)}</h2>
+                <h2>Checkpoints: {routeLabel(selected.id)}</h2>
                 <CheckpointTable checkpoints={selected.checkpoints} />
               </section>
             )}
@@ -79,7 +81,7 @@ export default function App() {
       </aside>
 
       <main className="map-area">
-        <div className="map-placeholder">The map goes here (next round)</div>
+        <MapView result={result} selectedId={selectedId} onSelect={setSelectedId} />
       </main>
     </div>
   );

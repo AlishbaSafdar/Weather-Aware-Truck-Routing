@@ -14,3 +14,7 @@ export function formatTime(iso: string): string {
     timeZoneName: "short",
   });
 }
+
+export function routeLabel(id: number): string {
+  return `Route ${String.fromCharCode(65 + id)}`; // 0 -> Route A
+}

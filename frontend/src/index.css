@@ -85,3 +85,24 @@ th { color: var(--muted); font-weight: 600; }
   .app { grid-template-columns: 1fr; height: auto; }
   .map-area { height: 60vh; }
 }
+
+.map-area .map { position: absolute; inset: 0; }
+
+.legend {
+  position: absolute;
+  left: 12px;
+  bottom: 28px;
+  background: #fff;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  box-shadow: 0 1px 6px #0003;
+  display: grid;
+  gap: 4px;
+}
+.legend div { display: flex; align-items: center; gap: 6px; }
+.legend span { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.legend small { color: var(--muted); margin-top: 2px; }
+
+.popup { font-size: 0.8rem; line-height: 1.45; color: var(--text); }
+.popup-note { color: #a12622; margin-top: 4px; }

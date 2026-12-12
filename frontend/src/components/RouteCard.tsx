@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from "react";
 import type { RouteOption } from "../types";
 import { RISK_NAMES, riskColor } from "../utils/risk";
-import { formatDuration, formatTime } from "../utils/format";
+import { formatDuration, formatTime, routeLabel } from "../utils/format";
 import RiskBadge from "./RiskBadge";
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export default function RouteCard({ route, recommended, selected, onSelect }: Props) {
-  const label = `Route ${String.fromCharCode(65 + route.id)}`; // 0 -> A, 1 -> B, 2 -> C
+  const label = routeLabel(route.id);  
   const miles = route.summary.miles_by_level;
   const total = RISK_NAMES.reduce((sum, name) => sum + miles[name], 0) || 1;
   const worst = RISK_NAMES.indexOf(route.summary.worst_level);
