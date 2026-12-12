@@ -18,3 +18,11 @@ export function formatTime(iso: string): string {
 export function routeLabel(id: number): string {
   return `Route ${String.fromCharCode(65 + id)}`; // 0 -> Route A
 }
+
+export const MAX_FORECAST_HOUR = 48;
+
+// The clock time for slider position `hour`. Hour 0 is the departure hour (rounded down).
+export function hourLabel(departureIso: string, hour: number): string {
+  const startMs = Math.floor(new Date(departureIso).getTime() / 3_600_000) * 3_600_000;
+  return formatTime(new Date(startMs + hour * 3_600_000).toISOString());
+}

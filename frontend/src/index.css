@@ -106,3 +106,38 @@ th { color: var(--muted); font-weight: 600; }
 
 .popup { font-size: 0.8rem; line-height: 1.45; color: var(--text); }
 .popup-note { color: #a12622; margin-top: 4px; }
+
+.timeline {
+  position: absolute;
+  left: 210px;
+  right: 60px;
+  bottom: 28px;
+  z-index: 2;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  box-shadow: 0 1px 6px #0003;
+  display: grid;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+.timeline-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.timeline .toggle { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 0.8rem; }
+.timeline .toggle input { width: auto; padding: 0; }
+.timeline-row { display: flex; align-items: center; gap: 10px; }
+.timeline-row input[type="range"] { flex: 1; padding: 0; border: 0; }
+.timeline .play {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.7rem;
+}
+.timeline .hour { width: 42px; text-align: right; color: var(--muted); }
+.timeline small { color: var(--muted); font-size: 0.72rem; }
+
+@media (max-width: 800px) {
+  .timeline { left: 12px; right: 12px; bottom: 170px; }
+}

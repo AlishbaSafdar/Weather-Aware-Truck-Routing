@@ -9,6 +9,7 @@ export interface MapGeo {
   segments: FeatureCollection<LineString>;
   labels: FeatureCollection<LineString>;
   checkpoints: FeatureCollection<Point>;
+  heat: FeatureCollection<Point>;
   bounds: [Coord, Coord]; // [[west, south], [east, north]]
 }
 
@@ -16,6 +17,7 @@ export function buildMapGeo(result: PlanResponse): MapGeo {
   const segments: Feature<LineString>[] = [];
   const labels: Feature<LineString>[] = [];
   const checkpoints: Feature<Point>[] = [];
+  const heat: Feature<Point>[] = [];
 
   let west = Infinity;
   let south = Infinity;
@@ -78,10 +80,20 @@ export function buildMapGeo(result: PlanResponse): MapGeo {
     }
   }
 
+    // Weather heat points: one property per forecast hour ("r0" ... "r48"), value = risk level 0-4
+  for (const p of result.heatmap) {
+    heat.push({
+      type: "Feature",
+      properties: Object.fromEntries(p.risk.map((level, hour) => [`r${hour}`, level])),
+      geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+    });
+  }
+
   return {
     segments: { type: "FeatureCollection", features: segments },
     labels: { type: "FeatureCollection", features: labels },
     checkpoints: { type: "FeatureCollection", features: checkpoints },
+    heat: { type: "FeatureCollection", features: heat },
     bounds: [
       [west, south],
       [east, north],

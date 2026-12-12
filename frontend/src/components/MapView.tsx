@@ -1,26 +1,37 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+import type { FeatureCollection } from "geojson";
 import type { Place, PlanResponse } from "../types";
 import { formatTime } from "../utils/format";
 import { buildMapGeo } from "../utils/mapData";
 import { RISK_COLORS, RISK_NAMES } from "../utils/risk";
-import type { FeatureCollection } from "geojson";
 
 const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined;
 
 const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] };
 
-// "Color each piece by its 'level' property": 0 -> green ... 4 -> purple
-const colorByLevel: mapboxgl.Expression = [
-  "match", ["get", "level"],
-  0, RISK_COLORS[0],
-  1, RISK_COLORS[1],
-  2, RISK_COLORS[2],
-  3, RISK_COLORS[3],
-  4, RISK_COLORS[4],
-  "#888888",
-];
+// "Color by this number": 0 -> green ... 4 -> purple
+function colorFor(value: mapboxgl.Expression): mapboxgl.Expression {
+  return [
+    "match", value,
+    0, RISK_COLORS[0],
+    1, RISK_COLORS[1],
+    2, RISK_COLORS[2],
+    3, RISK_COLORS[3],
+    4, RISK_COLORS[4],
+    "#888888",
+  ];
+}
+const colorByLevel = colorFor(["get", "level"]);
+
+// Heat circles keep roughly the same size on the ground as you zoom (about 25 miles)
+const HEAT_RADIUS: mapboxgl.Expression = ["interpolate", ["exponential", 2], ["zoom"], 3, 6, 10, 768];
+
+// Calm hours are faint, dangerous hours are stronger
+function heatOpacity(hour: number): mapboxgl.Expression {
+  return ["interpolate", ["linear"], ["get", `r${hour}`], 0, 0.3, 4, 0.7];
+}
 
 // "Is this feature part of route <id>?"
 function isRoute(id: number | null): mapboxgl.Expression {
@@ -43,9 +54,11 @@ interface Props {
   result: PlanResponse | null;
   selectedId: number | null;
   onSelect: (id: number) => void;
+  hour: number;
+  showHeat: boolean;
 }
 
-export default function MapView({ result, selectedId, onSelect }: Props) {
+export default function MapView({ result, selectedId, onSelect, hour, showHeat }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<mapboxgl.Map | null>(null);
   const popupRef = useRef<mapboxgl.Popup | null>(null);
@@ -74,9 +87,23 @@ export default function MapView({ result, selectedId, onSelect }: Props) {
     m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
 
     m.on("load", () => {
+      m.addSource("heat", { type: "geojson", data: EMPTY });
       m.addSource("segments", { type: "geojson", data: EMPTY });
       m.addSource("labels", { type: "geojson", data: EMPTY });
       m.addSource("checkpoints", { type: "geojson", data: EMPTY });
+
+      // Weather glow first, so it sits underneath the route lines
+      m.addLayer({
+        id: "heat",
+        type: "circle",
+        source: "heat",
+        paint: {
+          "circle-radius": HEAT_RADIUS,
+          "circle-blur": 1,
+          "circle-color": colorFor(["get", "r0"]),
+          "circle-opacity": heatOpacity(0),
+        },
+      });
 
       // White outline underneath, so routes stand out from the map (also the click target)
       m.addLayer({
@@ -156,6 +183,7 @@ export default function MapView({ result, selectedId, onSelect }: Props) {
   useEffect(() => {
     if (!map) return;
     const source = (id: string) => map.getSource(id) as mapboxgl.GeoJSONSource;
+    source("heat").setData(geo?.heat ?? EMPTY);
     source("segments").setData(geo?.segments ?? EMPTY);
     source("labels").setData(geo?.labels ?? EMPTY);
     source("checkpoints").setData(geo?.checkpoints ?? EMPTY);
@@ -189,6 +217,16 @@ export default function MapView({ result, selectedId, onSelect }: Props) {
     popupRef.current?.remove();
   }, [map, selectedId]);
 
+  // 4. Slider moved (or heatmap toggled) -> point the glow at that hour's values
+  useEffect(() => {
+    if (!map) return;
+    const value: mapboxgl.Expression = ["get", `r${hour}`];
+    map.setPaintProperty("heat", "circle-color", colorFor(value));
+    map.setPaintProperty("heat", "circle-opacity", heatOpacity(hour));
+    map.setLayoutProperty("heat", "circle-sort-key", value); // worst risk drawn on top
+    map.setLayoutProperty("heat", "visibility", showHeat ? "visible" : "none");
+  }, [map, hour, showHeat]);
+
   if (!TOKEN) {
     return (
       <div className="map-placeholder">
@@ -209,7 +247,8 @@ export default function MapView({ result, selectedId, onSelect }: Props) {
           </div>
         ))}
         <small>Thick line = selected route</small>
+        <small>Soft glow = weather risk at the chosen hour</small>
       </div>
     </>
   );
-}
+} 
