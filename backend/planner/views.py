@@ -35,3 +35,10 @@ def plan(request):
         return Response({"error": str(e)}, status=502)
 
     return Response(result)
+
+@api_view(["GET"])
+def root(request):
+    return Response({
+        "service": "Weather-Aware Truck Routing API",
+        "endpoints": ["GET /api/ping/", "POST /api/plan/"],
+    })
